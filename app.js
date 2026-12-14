@@ -71,19 +71,51 @@ function group(name,rows,x,after){const f=document.createDocumentFragment(),g=el
 function chips(title,names,set){const f=document.createDocumentFragment(),d=el("div",null,"chips");f.append(el("h2",title),d);
  for(const n of names){const b=el("button",n,set.has(n)?"on":"");b.onclick=()=>{if(set.has(n))set.delete(n);else{set.add(n);if(set===focus)F[n].ex.forEach(x=>exams.add(x))}save();const y=scrollY;show(at);scrollTo(0,y)};d.append(b)}
  return f}
-function tabs(){const all=S.flatMap((_,j)=>items(j));$("tabs").replaceChildren(...S.concat([["Left"]]).map((s,i)=>{const b=el("button",s[0],i===at?"on":"");
+// Calculators (MDCalc), by presenting problem. These need a signal.
+const C={NEWS2:"10083/national-early-warning-score-news-2",qSOFA:"2654/qsofa-quick-sofa-score-sepsis","4AT delirium":"3982/4-test-delirium-assessment",
+"Wells PE":"115/wells-criteria-pulmonary-embolism","Wells DVT":"362/wells-criteria-dvt","CURB-65":"324/curb-65-score-pneumonia-severity",
+"CHA2DS2-VASc":"801/cha2ds2-vasc-score-atrial-fibrillation-stroke-risk",ORBIT:"10227/orbit-bleeding-risk-score-atrial-fibrillation","HAS-BLED":"807/has-bled-score-major-bleeding-risk",
+"Glasgow-Blatchford":"518/glasgow-blatchford-bleeding-score-gbs",QTc:"48/corrected-qt-interval-qtc","CrCl (Cockcroft-Gault)":"43/creatinine-clearance-cockcroft-gault-equation",
+"CIWA-Ar":"1736/ciwa-ar-alcohol-withdrawal",FeverPAIN:"3316/feverpain-score-strep-pharyngitis","Opioid conversion (MME)":"10170/morphine-milligram-equivalents-mme-calculator"};
+const FC={"Chest pain":["NEWS2","Wells PE","QTc"],"Breathlessness":["NEWS2","Wells PE","CURB-65"],"Fall or collapse":["NEWS2","4AT delirium","ORBIT","QTc"],
+"Confusion":["4AT delirium","NEWS2","CIWA-Ar","CrCl (Cockcroft-Gault)"],"Fever or sepsis":["NEWS2","qSOFA","CURB-65","FeverPAIN"],"Abdomen or bowels":["NEWS2","Glasgow-Blatchford"],
+"Urine or kidneys":["NEWS2","CrCl (Cockcroft-Gault)"],"Leg or foot":["Wells DVT","Wells PE","CrCl (Cockcroft-Gault)"]};
+const SHORTCUTS=["Trust Guidelines","Medusa IV Monographs","Clinical Memory Aids","Quick SBAR","Clinical Calculators","Clinical Lookups"];
+const LOOKUPS=[["BNF","https://bnf.nice.org.uk/search/?q="],["NICE CKS","https://cks.nice.org.uk/search/?q="],["EMC","https://www.medicines.org.uk/emc/search?q="],["PubMed","https://pubmed.ncbi.nlm.nih.gov/?term="]];
+function link(text,url){const a=el("a",text);a.href=url;if(url.startsWith("http")){a.target="_blank";a.rel="noopener noreferrer"}return a}
+function links(title,list){const f=document.createDocumentFragment(),d=el("div",null,"chips");d.append(...list);f.append(el("h2",title),d);return f}
+const calcLinks=(title,names)=>links(title,names.map(n=>link(n,"https://www.mdcalc.com/calc/"+C[n])));
+const focusCalcs=()=>[...new Set([...focus].flatMap(n=>FC[n]))];
+let bp=["","","",""];
+function posturalBP(){const f=document.createDocumentFragment(),card=el("div",null,"card"),out=el("p",null,"result");
+ const work=()=>{const[a,b,c,d]=bp.map(Number);if(bp.some(x=>x==="")){out.textContent="Enter all four readings.";out.className="result";return}
+  const sys=a-c,dia=b-d,pos=sys>=20||dia>=10;out.className="result"+(pos?" bad":"");
+  out.textContent=`Drop ${sys} / ${dia} mmHg. ${pos?"Positive":"Not positive"} (systolic 20 or diastolic 10 or more). Say: “Lying ${a} over ${b}, standing ${c} over ${d}.”`};
+ ["Lying systolic","Lying diastolic","Standing systolic","Standing diastolic"].forEach((t,i)=>{const l=el("label",null,"bp"),n=el("input");n.type="number";n.inputMode="numeric";n.value=bp[i];
+  n.oninput=()=>{bp[i]=n.value;work()};l.append(el("b",t),n);card.append(l)});
+ card.append(out);work();f.append(el("h2","Postural BP (standing after 1 to 3 minutes)"),card);return f}
+let term="";
+function tools(v){v.append(el("h1","Tools"));
+ const q=el("input",null,"search");q.type="search";q.placeholder="Drug or condition, no patient details";q.value=term;
+ const found=LOOKUPS.map(([n,u])=>{const a=link(n,u);return[a,u]});const fill=()=>{term=q.value;found.forEach(([a,u])=>a.href=u+encodeURIComponent(term))};q.oninput=fill;fill();
+ v.append(el("h2","Look up"),q,links("Search in",found.map(x=>x[0])));
+ v.append(links("Your shortcuts",SHORTCUTS.map(n=>link(n,"shortcuts://run-shortcut?name="+encodeURIComponent(n)))));
+ v.append(posturalBP(),calcLinks("All calculators",Object.keys(C)))}
+function tabs(){const all=S.flatMap((_,j)=>items(j));$("tabs").replaceChildren(...S.concat([["Left"],["Tools"]]).map((s,i)=>{const b=el("button",s[0],i===at?"on":"");
  const r=i<S.length?items(i):all,n=r.filter(x=>ticked.has(x[0])).length;
- b.append(el("small",i<S.length?`${n}/${r.length}`:`${r.length-n}`));b.onclick=()=>show(i);return b}))}
+ b.append(el("small",i<S.length?`${n}/${r.length}`:i===S.length?`${r.length-n}`:"+"));b.onclick=()=>show(i);return b}))}
 function draw(){const v=$("view");v.replaceChildren();
  if(at<S.length){v.append(el("h1",S[at][0]),el("p",S[at][1],"say"));
   if(at<2)v.append(chips("What is this visit about?",Object.keys(F),focus));
   if(at===3)v.append(chips("Examinations to include",Object.keys(E),exams));
-  for(const[n,r,x]of groups(at))v.append(group(n,r,x,tabs))}
+  for(const[n,r,x]of groups(at))v.append(group(n,r,x,tabs));
+  if((at===1||at===3)&&focus.size){if(focus.has("Fall or collapse")&&at===3)v.append(posturalBP());v.append(calcLinks("Calculators for this visit",focusCalcs()))}}
+ else if(at>S.length)tools(v);
  else{v.append(el("h1","What’s left"));let any=false;
   S.forEach((s,i)=>{const r=items(i).filter(x=>!ticked.has(x[0]));if(r.length){any=true;v.append(group(s[0],r.map(([k,t,d])=>[k,t,d||k.split("|")[1]]),null,tabs))}});
   if(!any)v.append(el("p","All covered.","done"));
-  const b=el("button","Reset for next patient","reset");b.onclick=()=>{if(confirm("Clear all ticks and choices?")){ticked.clear();focus.clear();exams.clear();exams.add("General");save();show(0)}};v.append(b)}
- $("back").disabled=at===0;$("next").disabled=at===S.length;$("left").disabled=at===S.length}
+  const b=el("button","Reset for next patient","reset");b.onclick=()=>{if(confirm("Clear all ticks and choices?")){bp=["","","",""];term="";ticked.clear();focus.clear();exams.clear();exams.add("General");save();show(0)}};v.append(b)}
+ $("back").disabled=at===0;$("next").disabled=at>=S.length;$("left").disabled=at===S.length}
 function show(i){at=i;tabs();draw();scrollTo(0,0)}
 $("back").onclick=()=>show(at-1);$("next").onclick=()=>show(at+1);$("left").onclick=()=>show(S.length);
 show(0);
