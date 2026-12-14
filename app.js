@@ -80,28 +80,18 @@ const C={NEWS2:"10083/national-early-warning-score-news-2",qSOFA:"2654/qsofa-qui
 const FC={"Chest pain":["NEWS2","Wells PE","QTc"],"Breathlessness":["NEWS2","Wells PE","CURB-65"],"Fall or collapse":["NEWS2","4AT delirium","ORBIT","QTc"],
 "Confusion":["4AT delirium","NEWS2","CIWA-Ar","CrCl (Cockcroft-Gault)"],"Fever or sepsis":["NEWS2","qSOFA","CURB-65","FeverPAIN"],"Abdomen or bowels":["NEWS2","Glasgow-Blatchford"],
 "Urine or kidneys":["NEWS2","CrCl (Cockcroft-Gault)"],"Leg or foot":["Wells DVT","Wells PE","CrCl (Cockcroft-Gault)"]};
-// What each score is for, and how to read it.
-const M={
-NEWS2:["How unwell, from observations","0 to 4 low. 3 in any one reading: urgent review. 5 to 6 medium: urgent response. 7 or more high: emergency. RCP thresholds are not set for community care."],
-qSOFA:["Risk of a poor outcome with infection","One point each: respiratory rate 22 or more, altered mentation, systolic 100 or less. 2 or more is higher risk."],
-"4AT delirium":["Delirium screen","0 delirium unlikely. 1 to 3 possible cognitive impairment. 4 or more possible delirium."],
-"Wells PE":["How likely a pulmonary embolism is","Over 4: PE likely. 4 or less: unlikely."],
-"Wells DVT":["How likely a deep vein thrombosis is","2 or more: DVT likely. 1 or less: unlikely."],
-"CURB-65":["Pneumonia severity (CRB-65 without urea)","CURB-65: 0 to 1 low, 2 intermediate, 3 to 5 high. CRB-65 in community: 0 low, 1 to 2 intermediate, 3 to 4 high."],
-"CHA2DS2-VASc":["Stroke risk in atrial fibrillation","2 or more: offer anticoagulation. Men scoring 1: consider it. Weigh against bleeding risk."],
-ORBIT:["Bleeding risk on anticoagulation (NICE preferred)","0 to 2 low, 3 medium, 4 to 7 high. Not a cut-off for stopping on its own."],
-"HAS-BLED":["Bleeding risk on anticoagulation","3 or more is high: correct what can be changed."],
-"Glasgow-Blatchford":["Need for intervention in upper GI bleeding","0 to 1: outpatient care may be suitable. Higher means greater need for intervention."],
-QTc:["Heart rhythm risk, often from medicines","Prolonged above about 440 ms in men, 460 to 470 ms in women. Over 500 ms: high risk of torsades."],
-"CrCl (Cockcroft-Gault)":["Kidney function for drug dosing","Lower means more caution. Check the BNF threshold for the drug."],
-"CIWA-Ar":["Severity of alcohol withdrawal","Under 10 mild, 10 to 18 moderate, over 18 severe. Cut-offs vary: follow local protocol."],
-FeverPAIN:["Whether a sore throat needs antibiotics","0 to 1: none. 2 to 3: none or back-up. 4 to 5: immediate or back-up."],
-"Opioid conversion (MME)":["Total daily opioid as oral morphine","Above 120 mg a day, harm rises without extra benefit."]};
+// What each score is for. Criteria live behind the link.
+const M={"NEWS2":"How unwell, from observations","qSOFA":"Risk of a poor outcome with infection","4AT delirium":"Screen for delirium","Wells PE":"How likely a pulmonary embolism is","Wells DVT":"How likely a deep vein thrombosis is","CURB-65":"How severe a pneumonia is","CHA2DS2-VASc":"Stroke risk in atrial fibrillation","ORBIT":"Bleeding risk on anticoagulation (NICE preferred)","HAS-BLED":"Bleeding risk on anticoagulation","Glasgow-Blatchford":"Need for intervention in upper GI bleeding","QTc":"Heart rhythm risk, often from medicines","CrCl (Cockcroft-Gault)":"Kidney function for drug dosing","CIWA-Ar":"Severity of alcohol withdrawal","FeverPAIN":"Whether a sore throat needs antibiotics","Opioid conversion (MME)":"Total daily opioid as oral morphine","Clinical Frailty Scale":"How frail they were before this illness","Anticholinergic burden":"Medicines adding to confusion or falls","KDIGO AKI stage":"How severe an acute kidney injury is","MRC dyspnoea":"How much breathlessness limits them","MUST":"Risk of malnutrition","BE-FAST":"Quick check for stroke","FRAT":"Risk of falling","Waterlow":"Risk of pressure ulcers","Abbey pain scale":"Pain in someone who cannot tell you","AKPS (Karnofsky)":"Function in palliative care","Head injury CT (NICE)":"Whether a head injury needs a CT scan","PHQ-2":"Quick screen for depression","AUDIT-C":"Screen for risky drinking"};
+Object.assign(C,{"Clinical Frailty Scale":"https://www.mdcalc.com/calc/10300/csha-clinical-frailty-scale-cfs","Anticholinergic burden":"https://www.acbcalc.com/","KDIGO AKI stage":"https://qxmd.com/calculate/definition_17/kdigo-aki-staging","MRC dyspnoea":"https://www.mdcalc.com/calc/4006/mmrc-modified-medical-research-council-dyspnea-scale","MUST":"https://www.mdcalc.com/calc/10190/malnutrition-universal-screening-tool-must","BE-FAST":"https://www.heart.org/-/media/Files/Affiliates/MWA/North-Dakota/North-Dakota-Stroke-Cardiac-Conference/BE_FAST_ED_form.pdf","FRAT":"https://www.health.vic.gov.au/publications/falls-risk-assessment-tool-frat","Waterlow":"https://www.msdmanuals.com/medical-calculators/Waterlow.htm","Abbey pain scale":"https://www.gloshospitals.nhs.uk/media/documents/Abbey_pain_scale.pdf","AKPS (Karnofsky)":"https://link.springer.com/article/10.1186/1472-684X-4-7/tables/1","Head injury CT (NICE)":"https://www.nice.org.uk/guidance/ng232/chapter/recommendations","PHQ-2":"https://www.omnicalculator.com/health/depression-phq","AUDIT-C":"https://www.mdcalc.com/calc/2021/audit-c-alcohol-use"});
+const LIFE=["Clinical Frailty Scale","MUST","Waterlow","Abbey pain scale","AKPS (Karnofsky)","PHQ-2","AUDIT-C"];
+const MORE={"Breathlessness":["MRC dyspnoea"],"Fall or collapse":["FRAT","Clinical Frailty Scale","Anticholinergic burden","BE-FAST","Head injury CT (NICE)","Waterlow"],
+"Confusion":["Anticholinergic burden","Clinical Frailty Scale","BE-FAST","Abbey pain scale","PHQ-2","AUDIT-C"],"Abdomen or bowels":["MUST"],"Urine or kidneys":["KDIGO AKI stage","Anticholinergic burden"],"Leg or foot":["Waterlow"]};
+for(const k in MORE)FC[k]=FC[k].concat(MORE[k]);
 const LOOKUPS=[["BNF","https://bnf.nice.org.uk/search/?q="],["NICE CKS","https://cks.nice.org.uk/search/?q="],["EMC","https://www.medicines.org.uk/emc/search?q="],["PubMed","https://pubmed.ncbi.nlm.nih.gov/?term="]];
 function link(text,url){const a=el("a",text);a.href=url;if(url.startsWith("http")){a.target="_blank";a.rel="noopener noreferrer"}return a}
 function links(title,list){const f=document.createDocumentFragment(),d=el("div",null,"chips");d.append(...list);f.append(el("h2",title),d);return f}
 function calcLinks(title,names){const f=document.createDocumentFragment(),card=el("div",null,"card");
- for(const n of names){const d=el("div",null,"score");d.append(link(n,"https://www.mdcalc.com/calc/"+C[n]),el("span",M[n][0]),el("p",M[n][1]));card.append(d)}
+ for(const n of names){const d=el("div",null,"score");d.append(link(n,C[n].startsWith("http")?C[n]:"https://www.mdcalc.com/calc/"+C[n]),el("span",M[n]));card.append(d)}
  f.append(el("h2",title),card);return f}
 const focusCalcs=()=>[...new Set([...focus].flatMap(n=>FC[n]))];
 let term="";
@@ -119,7 +109,8 @@ function draw(){const v=$("view");v.replaceChildren();
   if(at<2)v.append(chips("What is this visit about?",Object.keys(F),focus));
   if(at===3)v.append(chips("Examinations to include",Object.keys(E),exams));
   for(const[n,r,x]of groups(at))v.append(group(n,r,x,tabs));
-  if((at===1||at===3)&&focus.size){v.append(calcLinks("Scores for this visit",focusCalcs()))}}
+  if((at===1||at===3)&&focus.size){v.append(calcLinks("Scores for this visit",focusCalcs()))}
+  if(at===4)v.append(calcLinks("Scores for daily life",LIFE))}
  else if(at>S.length)tools(v);
  else{v.append(el("h1","What’s left"));let any=false;
   S.forEach((s,i)=>{const r=items(i).filter(x=>!ticked.has(x[0]));if(r.length){any=true;v.append(group(s[0],r.map(([k,t,d])=>[k,t,d||k.split("|")[1]]),null,tabs))}});
