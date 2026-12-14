@@ -80,27 +80,37 @@ const C={NEWS2:"10083/national-early-warning-score-news-2",qSOFA:"2654/qsofa-qui
 const FC={"Chest pain":["NEWS2","Wells PE","QTc"],"Breathlessness":["NEWS2","Wells PE","CURB-65"],"Fall or collapse":["NEWS2","4AT delirium","ORBIT","QTc"],
 "Confusion":["4AT delirium","NEWS2","CIWA-Ar","CrCl (Cockcroft-Gault)"],"Fever or sepsis":["NEWS2","qSOFA","CURB-65","FeverPAIN"],"Abdomen or bowels":["NEWS2","Glasgow-Blatchford"],
 "Urine or kidneys":["NEWS2","CrCl (Cockcroft-Gault)"],"Leg or foot":["Wells DVT","Wells PE","CrCl (Cockcroft-Gault)"]};
-const SHORTCUTS=["Trust Guidelines","Medusa IV Monographs","Clinical Memory Aids","Quick SBAR","Clinical Calculators","Clinical Lookups"];
+// What each score is for, and how to read it.
+const M={
+NEWS2:["How unwell, from observations","0 to 4 low. 3 in any one reading: urgent review. 5 to 6 medium: urgent response. 7 or more high: emergency. RCP thresholds are not set for community care."],
+qSOFA:["Risk of a poor outcome with infection","One point each: respiratory rate 22 or more, altered mentation, systolic 100 or less. 2 or more is higher risk."],
+"4AT delirium":["Delirium screen","0 delirium unlikely. 1 to 3 possible cognitive impairment. 4 or more possible delirium."],
+"Wells PE":["How likely a pulmonary embolism is","Over 4: PE likely. 4 or less: unlikely."],
+"Wells DVT":["How likely a deep vein thrombosis is","2 or more: DVT likely. 1 or less: unlikely."],
+"CURB-65":["Pneumonia severity (CRB-65 without urea)","CURB-65: 0 to 1 low, 2 intermediate, 3 to 5 high. CRB-65 in community: 0 low, 1 to 2 intermediate, 3 to 4 high."],
+"CHA2DS2-VASc":["Stroke risk in atrial fibrillation","2 or more: offer anticoagulation. Men scoring 1: consider it. Weigh against bleeding risk."],
+ORBIT:["Bleeding risk on anticoagulation (NICE preferred)","0 to 2 low, 3 medium, 4 to 7 high. Not a cut-off for stopping on its own."],
+"HAS-BLED":["Bleeding risk on anticoagulation","3 or more is high: correct what can be changed."],
+"Glasgow-Blatchford":["Need for intervention in upper GI bleeding","0 to 1: outpatient care may be suitable. Higher means greater need for intervention."],
+QTc:["Heart rhythm risk, often from medicines","Prolonged above about 440 ms in men, 460 to 470 ms in women. Over 500 ms: high risk of torsades."],
+"CrCl (Cockcroft-Gault)":["Kidney function for drug dosing","Lower means more caution. Check the BNF threshold for the drug."],
+"CIWA-Ar":["Severity of alcohol withdrawal","Under 10 mild, 10 to 18 moderate, over 18 severe. Cut-offs vary: follow local protocol."],
+FeverPAIN:["Whether a sore throat needs antibiotics","0 to 1: none. 2 to 3: none or back-up. 4 to 5: immediate or back-up."],
+"Opioid conversion (MME)":["Total daily opioid as oral morphine","Above 120 mg a day, harm rises without extra benefit."]};
 const LOOKUPS=[["BNF","https://bnf.nice.org.uk/search/?q="],["NICE CKS","https://cks.nice.org.uk/search/?q="],["EMC","https://www.medicines.org.uk/emc/search?q="],["PubMed","https://pubmed.ncbi.nlm.nih.gov/?term="]];
 function link(text,url){const a=el("a",text);a.href=url;if(url.startsWith("http")){a.target="_blank";a.rel="noopener noreferrer"}return a}
 function links(title,list){const f=document.createDocumentFragment(),d=el("div",null,"chips");d.append(...list);f.append(el("h2",title),d);return f}
-const calcLinks=(title,names)=>links(title,names.map(n=>link(n,"https://www.mdcalc.com/calc/"+C[n])));
+function calcLinks(title,names){const f=document.createDocumentFragment(),card=el("div",null,"card");
+ for(const n of names){const d=el("div",null,"score");d.append(link(n,"https://www.mdcalc.com/calc/"+C[n]),el("span",M[n][0]),el("p",M[n][1]));card.append(d)}
+ f.append(el("h2",title),card);return f}
 const focusCalcs=()=>[...new Set([...focus].flatMap(n=>FC[n]))];
-let bp=["","","",""];
-function posturalBP(){const f=document.createDocumentFragment(),card=el("div",null,"card"),out=el("p",null,"result");
- const work=()=>{const[a,b,c,d]=bp.map(Number);if(bp.some(x=>x==="")){out.textContent="Enter all four readings.";out.className="result";return}
-  const sys=a-c,dia=b-d,pos=sys>=20||dia>=10;out.className="result"+(pos?" bad":"");
-  out.textContent=`Drop ${sys} / ${dia} mmHg. ${pos?"Positive":"Not positive"} (systolic 20 or diastolic 10 or more). Say: “Lying ${a} over ${b}, standing ${c} over ${d}.”`};
- ["Lying systolic","Lying diastolic","Standing systolic","Standing diastolic"].forEach((t,i)=>{const l=el("label",null,"bp"),n=el("input");n.type="number";n.inputMode="numeric";n.value=bp[i];
-  n.oninput=()=>{bp[i]=n.value;work()};l.append(el("b",t),n);card.append(l)});
- card.append(out);work();f.append(el("h2","Postural BP (standing after 1 to 3 minutes)"),card);return f}
 let term="";
 function tools(v){v.append(el("h1","Tools"));
  const q=el("input",null,"search");q.type="search";q.placeholder="Drug or condition, no patient details";q.value=term;
  const found=LOOKUPS.map(([n,u])=>{const a=link(n,u);return[a,u]});const fill=()=>{term=q.value;found.forEach(([a,u])=>a.href=u+encodeURIComponent(term))};q.oninput=fill;fill();
  v.append(el("h2","Look up"),q,links("Search in",found.map(x=>x[0])));
- v.append(links("Your shortcuts",SHORTCUTS.map(n=>link(n,"shortcuts://run-shortcut?name="+encodeURIComponent(n)))));
- v.append(posturalBP(),calcLinks("All calculators",Object.keys(C)))}
+ v.append(links("Clinical guidelines",[link("Trust Guidelines","shortcuts://run-shortcut?name=Trust%20Guidelines")]));
+ v.append(calcLinks("All scores",Object.keys(C)))}
 function tabs(){const all=S.flatMap((_,j)=>items(j));$("tabs").replaceChildren(...S.concat([["Left"],["Tools"]]).map((s,i)=>{const b=el("button",s[0],i===at?"on":"");
  const r=i<S.length?items(i):all,n=r.filter(x=>ticked.has(x[0])).length;
  b.append(el("small",i<S.length?`${n}/${r.length}`:i===S.length?`${r.length-n}`:"+"));b.onclick=()=>show(i);return b}))}
@@ -109,12 +119,12 @@ function draw(){const v=$("view");v.replaceChildren();
   if(at<2)v.append(chips("What is this visit about?",Object.keys(F),focus));
   if(at===3)v.append(chips("Examinations to include",Object.keys(E),exams));
   for(const[n,r,x]of groups(at))v.append(group(n,r,x,tabs));
-  if((at===1||at===3)&&focus.size){if(focus.has("Fall or collapse")&&at===3)v.append(posturalBP());v.append(calcLinks("Calculators for this visit",focusCalcs()))}}
+  if((at===1||at===3)&&focus.size){v.append(calcLinks("Scores for this visit",focusCalcs()))}}
  else if(at>S.length)tools(v);
  else{v.append(el("h1","What’s left"));let any=false;
   S.forEach((s,i)=>{const r=items(i).filter(x=>!ticked.has(x[0]));if(r.length){any=true;v.append(group(s[0],r.map(([k,t,d])=>[k,t,d||k.split("|")[1]]),null,tabs))}});
   if(!any)v.append(el("p","All covered.","done"));
-  const b=el("button","Reset for next patient","reset");b.onclick=()=>{if(confirm("Clear all ticks and choices?")){bp=["","","",""];term="";ticked.clear();focus.clear();exams.clear();exams.add("General");save();show(0)}};v.append(b)}
+  const b=el("button","Reset for next patient","reset");b.onclick=()=>{if(confirm("Clear all ticks and choices?")){term="";ticked.clear();focus.clear();exams.clear();exams.add("General");save();show(0)}};v.append(b)}
  $("back").disabled=at===0;$("next").disabled=at>=S.length;$("left").disabled=at===S.length}
 function show(i){at=i;tabs();draw();scrollTo(0,0)}
 $("back").onclick=()=>show(at-1);$("next").onclick=()=>show(at+1);$("left").onclick=()=>show(S.length);
